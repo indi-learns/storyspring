@@ -1,0 +1,46 @@
+---
+import { SITE } from '../site.config.mjs';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="cols">
+      <div class="brand">
+        <img src="/storyspring-logo.png" alt="StorySpring" width="698" height="115" loading="lazy" />
+        <p>{SITE.tagline}</p>
+      </div>
+      <nav aria-label="Shop">
+        <h2>Shop</h2>
+        <a href="/shop/">All workbooks</a>
+        <a href="/shop/#bundles">Bundles</a>
+        <a href="/starter-kit/">Free Starter Kit</a>
+      </nav>
+      <nav aria-label="Learn">
+        <h2>Learn</h2>
+        <a href="/learn/">All craft guides</a>
+        <a href="/learn/?f=character">Character</a>
+        <a href="/rss.xml">RSS feed</a>
+      </nav>
+      <nav aria-label="Help">
+        <h2>Help</h2>
+        <a href="/refunds/">Refunds and downloads</a>
+        <a href={`mailto:${SITE.contactEmail}`}>Contact</a>
+        <a href="/about/">About</a>
+      </nav>
+    </div>
+    <div class="legal">
+      <span>© {year} {SITE.legalName}</span>
+      <span><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/accessibility/">Accessibility</a></span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding: 64px 0 40px; font-size: 15px; }
+  .cols { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .brand img { height: 24px; width: auto; }
+  .brand p { color: var(--ink-3); margin: 12px 0 0; }
+  nav { display: flex; flex-direction: column; gap: 10px; }
+  h2 { font: 600 15px var(--sans); color: var(--navy); letter-spacing: 0; }
+  .legal { border-top: 1px solid var(--rule); margin-top: 44px; padding-top: 20px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-4); }
+</style>

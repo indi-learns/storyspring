@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site.config.mjs';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article' | 'product';
+  jsonLd?: object | object[];
+  noindex?: boolean;
+  announce?: boolean;
+}
+
+const { title, description = SITE.description, image = '/og-default.png', type = 'website', jsonLd, noindex = false, announce = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title === SITE.name ? `${SITE.name}: writing workbooks and craft guides` : `${title} | ${SITE.name}`;
+const ogImage = new URL(image, Astro.site);
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <link rel="alternate" type="application/rss+xml" title={`${SITE.name} craft guides`} href="/rss.xml" />
+  <meta name="theme-color" content="#13314F" />
+
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content={type === 'article' ? 'article' : 'website'} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:locale" content={SITE.locale} />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {announce && (
+    <div class="announce">
+      The Story Starter Kit is free. <a href="/starter-kit/">Get the kit</a>
+    </div>
+  )}
+  <Header />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer />
+</body>
+</html>
+
+<style>
+  .announce { background: var(--navy); color: var(--paper); font-size: 14px; text-align: center; padding: 10px 16px; }
+  .announce a { color: var(--mint); font-weight: 600; }
+</style>

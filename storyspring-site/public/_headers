@@ -1,0 +1,10 @@
+# Security headers — read by both Cloudflare Pages and Netlify.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  # Starts in report-only mode so Payhip's checkout can't break. After testing a
+  # real purchase, rename to Content-Security-Policy to enforce it.
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://payhip.com; style-src 'self' 'unsafe-inline' https://payhip.com; img-src 'self' data: https:; font-src 'self' data:; frame-src https://payhip.com; connect-src 'self' https://payhip.com; form-action 'self' https://app.kit.com https://app.convertkit.com; base-uri 'self'; frame-ancestors 'none'

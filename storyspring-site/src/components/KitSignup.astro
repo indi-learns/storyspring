@@ -1,0 +1,20 @@
+---
+import { SITE } from '../site.config.mjs';
+interface Props { id?: string; button?: string; tag?: string }
+const { id = 'kit', button = 'Send me the kit', tag } = Astro.props;
+---
+<form class="kit-form" action={SITE.kit.formAction} method="post">
+  <label for={`${id}-name`}>First name</label>
+  <input id={`${id}-name`} name="fields[first_name]" type="text" autocomplete="given-name" />
+  <label for={`${id}-email`}>Email</label>
+  <input id={`${id}-email`} name="email_address" type="email" autocomplete="email" required />
+  {tag && <input type="hidden" name="tags[]" value={tag} />}
+  <button type="submit" class="btn btn-clay btn-block">{button}</button>
+  <p class="fine">You'll also get a weekly email with new guides. Unsubscribe anytime. <a href="/privacy/">Privacy policy</a></p>
+</form>
+
+<style>
+  .kit-form { background: var(--paper); color: var(--ink); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .kit-form button { margin-top: 8px; }
+  .fine { font-size: 13px; color: var(--ink-4); margin: 4px 0 0; }
+</style>

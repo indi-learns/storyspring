@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { FOUNDATIONS, ORDER, fmtDate } from '../../lib/foundations';
+
+const posts = (await getCollection('posts', (p) => !p.data.draft))
+  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+const groups = ORDER.map((k) => ({ key: k, f: FOUNDATIONS[k], posts: posts.filter((p) => p.data.foundation === k) }));
+---
+<Base title="Craft guides" description="Long-form writing craft guides organized by story foundation: character, structure, world, scene, and drafting and revision.">
+  <section class="section" style="padding-bottom:48px">
+    <div class="wrap">
+      <h1 class="lh1">Craft guides</h1>
+      <p class="lede">Each foundation has one complete guide and a set of shorter ones that each answer a single question. A new guide goes up every Thursday.</p>
+    </div>
+  </section>
+  <div class="wrap groups">
+    {groups.map((g) => (
+      <section class="group" id={g.key}>
+        <div class="ghead"><span class="gtab" style={`background:${g.f.tab}`}></span><h2>{g.f.name}</h2></div>
+        {g.posts.length ? (
+          <ul>
+            {g.posts.map((p) => (
+              <li><a href={`/learn/${p.id}/`} class="card prow">
+                                <span class="ptitle">{p.data.title}{p.data.type === 'hub' && <span class="hub"> (complete guide)</span>}</span>
+                <span class="pdesc">{p.data.description}</span>
+                <span class="meta">{fmtDate(p.data.updated ?? p.data.published)}</span>
+              </a></li>
+            ))}
+          </ul>
+        ) : <p class="soon">No guides yet.</p>}
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .lh1 { font-size: clamp(40px, 5vw, 64px); margin: 14px 0; max-width: 18ch; }
+  .groups { padding-bottom: 96px; display: flex; flex-direction: column; gap: 48px; }
+  .ghead { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .gtab { width: 10px; height: 34px; border-radius: 4px; }
+  .group h2 { font-size: 34px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .prow { display: flex; flex-direction: column; gap: 8px; padding: 22px; text-decoration: none; color: var(--ink); height: 100%; }
+  .hub { font-family: var(--sans); font-size: 15px; color: var(--ink-4); }
+  .ptitle { font-family: var(--serif); font-size: 24px; line-height: 1.2; color: var(--navy); }
+  .pdesc { font-size: 15px; color: var(--ink-3); flex-grow: 1; }
+  .prow:hover .ptitle { text-decoration: underline; text-underline-offset: 4px; }
+  .soon { color: var(--ink-4); margin: 0; }
+</style>

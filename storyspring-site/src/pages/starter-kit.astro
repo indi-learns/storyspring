@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import KitSignup from '../components/KitSignup.astro';
+const inside = [
+  ['A two-minute diagnostic', 'Shows which foundation to work on first.'],
+  ['The five foundations on one page', 'Character, structure, world, scene and voice, with the questions each one answers.'],
+  ['25 writing prompts', 'Five for each foundation.'],
+  ['A 30-day tracker', 'Mark off the days you write.'],
+  ['A draft check', 'Ten questions to ask about the story you\'re working on.'],
+];
+---
+<Base title="The free Story Starter Kit" description="Free PDF for writers: a 2-minute diagnostic, the Five Foundations framework, 25 original prompts, a 30-day tracker and a project check." announce={false}>
+  <section class="section band-navy">
+    <div class="wrap split">
+      <div>
+        <h1 class="kh1">The Story Starter Kit</h1>
+        <p class="kcopy">A free PDF. Enter your email and we'll send it over.</p>
+      </div>
+      <KitSignup id="sk" tag="starter-kit" />
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <h2 style="margin-bottom:24px">What's in it</h2>
+      <ol class="list">
+        {inside.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+</Base>
+<style>
+  .kh1 { font-size: clamp(40px, 5vw, 68px); margin: 14px 0 16px; }
+  .kcopy { font-size: 19px; color: var(--sky-soft); margin: 0; max-width: 30em; }
+  .list { padding-left: 28px; margin: 0; max-width: 760px; }
+  .list li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .list li::marker { font-family: var(--serif); color: var(--clay); font-size: 22px; }
+  .list h3 { font-size: 23px; }
+  .list p { margin: 6px 0 0; color: var(--ink-3); font-size: 15px; }
+</style>

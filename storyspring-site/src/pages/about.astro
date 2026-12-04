@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config.mjs';
+const jsonLd = { '@context': 'https://schema.org', '@type': 'AboutPage', name: `About ${SITE.name}`, mainEntity: { '@type': 'Person', name: SITE.author.name, description: SITE.author.bio, worksFor: { '@type': 'Organization', name: SITE.name, url: SITE.url } } };
+---
+<Base title="About" description="Who makes StorySpring, and why it's built around five story foundations." jsonLd={jsonLd}>
+  <section class="section">
+    <div class="wrap about">
+      <h1 class="ah1">About StorySpring</h1>
+      <p class="lede">StorySpring makes writing workbooks and craft guides, organized around five story foundations. When you know which part of your story needs work, there should be one place you can go for it.</p>
+      <h2>Who makes it</h2>
+      <p><b>{SITE.author.name}</b>, {SITE.author.credentials}</p>
+      <p>{SITE.author.bio}</p>
+      <p>[YOUR STORY: why StorySpring exists, in your own voice. 2–3 short paragraphs. This page is a key trust signal for search engines and AI tools, so be specific about experience.]</p>
+      <h2>Get in touch</h2>
+      <p><a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .about { max-width: 760px; }
+  .ah1 { font-size: clamp(40px, 5vw, 64px); margin: 14px 0 20px; }
+  h2 { font-size: 32px; margin: 44px 0 12px; }
+  p { color: var(--ink-2); }
+</style>

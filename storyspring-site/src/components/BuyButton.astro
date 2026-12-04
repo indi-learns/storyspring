@@ -1,0 +1,15 @@
+---
+// Payhip "Buy now" button. Payhip's script opens its checkout as an overlay;
+// without JavaScript the link goes straight to the Payhip product page.
+interface Props { payhipId?: string; status: 'available' | 'coming-soon'; label?: string; variant?: 'primary' | 'mint' | 'clay' }
+const { payhipId, status, label = 'Buy now', variant = 'primary' } = Astro.props;
+const live = status === 'available' && payhipId && !payhipId.startsWith('[');
+---
+{live ? (
+  <>
+    <a href={`https://payhip.com/b/${payhipId}`} class={`btn btn-${variant} btn-block payhip-buy-button`} data-theme="none" data-product={payhipId}>{label}</a>
+    <script is:inline src="https://payhip.com/payhip.js" defer></script>
+  </>
+) : (
+  <a class="btn btn-block" aria-disabled="true" role="link">{status === 'available' ? 'Checkout opens soon' : 'Coming soon'}</a>
+)}

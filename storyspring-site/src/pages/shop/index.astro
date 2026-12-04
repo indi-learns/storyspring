@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { FOUNDATIONS, ORDER, money } from '../../lib/foundations';
+
+const all = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
+const workbooks = all.filter((p) => p.data.kind === 'workbook');
+const bundles = all.filter((p) => p.data.kind === 'bundle');
+const chips = [{ key: 'all', name: 'All', color: 'var(--ink)' }, ...ORDER.map((k) => ({ key: k, name: FOUNDATIONS[k].name, color: FOUNDATIONS[k].tab }))];
+---
+<Base title="Shop" description="Writing workbooks built around one story foundation each. Fillable PDFs you can print or fill in on a tablet.">
+  <section class="section" style="padding-bottom:40px">
+    <div class="wrap">
+      <h1 class="shop-h1">Workbooks</h1>
+      <p class="lede">Each workbook covers one story foundation. They're fillable PDFs: print them, or fill them in on a tablet.</p>
+      <div class="chips" role="group" aria-label="Show workbooks for">
+        {chips.map((c, i) => (
+          <button type="button" class="fchip" data-filter={c.key} aria-pressed={i === 0 ? 'true' : 'false'}>{c.key !== "all" && <span class="dot" style={`background:${c.color}`}></span>}{c.name}</button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" style="padding-top:8px">
+    <div class="wrap">
+      <h2 class="visually-hidden">Workbooks</h2>
+      <div class="grid products">
+        {workbooks.map((p) => <ProductCard product={p} />)}
+      </div>
+      <p class="empty" hidden>This foundation's workbook isn't out yet.</p>
+    </div>
+  </section>
+
+  {bundles.length > 0 && (
+    <section class="section band-navy" id="bundles">
+      <div class="wrap">
+        <div class="section-head"><h2>Bundles</h2></div>
+        <div class="grid">
+          {bundles.map((b) => (
+            <div class="bundle">
+              <h3>{b.data.title}</h3>
+              <p>{b.data.includes.join(' + ')}</p>
+              <div class="brow"><span class="bprice">{money(b.data.price)}{b.data.status !== 'available' && <span class="soon"> · coming soon</span>}</span><a href={`/shop/${b.id}/`} class="btn btn-mint">View bundle</a></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section-tight">
+    <div class="wrap">
+      <p class="howbuy">Checkout is handled by Payhip, with cards and PayPal. Your download link appears as soon as you pay and is also emailed to you. Every PDF prints on US Letter and A4. Questions about an order? See <a href="/refunds/">refunds and downloads</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.fchip');
+  const cards = document.querySelectorAll<HTMLElement>('.products .pcard');
+  const empty = document.querySelector<HTMLElement>('.empty');
+  const apply = (key: string) => {
+    let shown = 0;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === key)));
+    cards.forEach((card) => { const on = key === 'all' || card.dataset.foundation === key; card.hidden = !on; if (on) shown++; });
+    if (empty) empty.hidden = shown > 0;
+  };
+  chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.filter || 'all')));
+  const initial = new URLSearchParams(location.search).get('f');
+  if (initial) apply(initial);
+</script>
+
+<style>
+  .shop-h1 { font-size: clamp(40px, 5vw, 68px); margin: 14px 0; max-width: 16ch; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
+  .chips { gap: 0 24px; border-bottom: 1px solid var(--rule); }
+  .fchip { font: 500 16px var(--sans); min-height: 44px; padding: 0 0 2px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--ink-3); }
+  .fchip .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .fchip[aria-pressed='true'] { color: var(--navy); border-bottom-color: var(--navy); }
+  .products { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 24px; }
+  .empty { color: var(--ink-3); }
+  .soon { font-size: 15px; font-weight: 400; color: var(--sky-soft); }
+  .bundle { border-top: 1px solid rgba(247, 241, 225, 0.3); padding: 24px 0 0; display: flex; flex-direction: column; gap: 10px; 
+  .bundle h3 { font-size: 30px; }
+  .bundle p { color: var(--sky-soft); margin: 0; flex-grow: 1; }
+  .brow { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 12px; }
+  .bprice { font-size: 22px; font-weight: 600; }
+  .howbuy { max-width: 46em; color: var(--ink-3); margin: 0; }
+</style>

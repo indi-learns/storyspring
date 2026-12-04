@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProductCover from './ProductCover.astro';
+import { FOUNDATIONS, money } from '../lib/foundations';
+interface Props { product: CollectionEntry<'products'> }
+const { product } = Astro.props;
+const d = product.data;
+const f = FOUNDATIONS[d.foundation];
+---
+<article class="pcard card" data-foundation={d.foundation}>
+  <a href={`/shop/${product.id}/`} class="pcard-link">
+    <div class="art" style={`background:${f.tint}`}>
+      <ProductCover title={d.title} foundation={d.foundation} size="sm" kind={d.kind} />
+    </div>
+    <div class="body">
+      <h3>{d.title}</h3>
+      <p>{d.summary}</p>
+      <div class="row">
+        <span class="price">{money(d.price)}</span>
+        <span class="meta">{d.status === 'available' ? (d.pages ?? d.format) : 'Coming soon'}</span>
+      </div>
+    </div>
+  </a>
+</article>
+
+<style>
+  .pcard { overflow: hidden; display: flex; }
+  .pcard-link { text-decoration: none; color: inherit; display: flex; flex-direction: column; width: 100%; }
+  .art { height: 250px; display: flex; align-items: center; justify-content: center; }
+  .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 8px; flex-grow: 1; }
+  h3 { font-size: 24px; }
+  p { margin: 0; font-size: 15px; color: var(--ink-3); flex-grow: 1; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .price { font-size: 18px; font-weight: 600; color: var(--navy); }
+  .pcard-link:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+</style>

@@ -1,0 +1,125 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCover from '../../components/ProductCover.astro';
+import BuyButton from '../../components/BuyButton.astro';
+import { SITE } from '../../site.config.mjs';
+import { FOUNDATIONS, money } from '../../lib/foundations';
+
+export async function getStaticPaths() {
+  const products = await getCollection('products');
+  return products.map((p) => ({ params: { slug: p.id }, props: { product: p } }));
+}
+
+const { product } = Astro.props;
+const d = product.data;
+const f = FOUNDATIONS[d.foundation];
+const { Content } = await render(product);
+const post = d.relatedPost ? await getEntry('posts', d.relatedPost) : undefined;
+const url = new URL(`/shop/${product.id}/`, SITE.url).href;
+
+const facts = [
+  ['Format', d.format],
+  ['Use it', 'Print, or fill on a tablet'],
+  ['Delivery', d.status === 'available' ? 'Instant download' : 'Coming soon'],
+  ...(d.bestFor ? [['Best for', d.bestFor]] : d.pages ? [['Length', d.pages]] : []),
+];
+
+const jsonLd: object[] = [
+  {
+    '@context': 'https://schema.org', '@type': 'Product', name: d.title, description: d.summary, url,
+    brand: { '@type': 'Brand', name: SITE.name }, category: 'Writing workbook',
+    offers: { '@type': 'Offer', price: d.price.toFixed(2), priceCurrency: 'USD', url,
+      availability: d.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder' },
+  },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Shop', item: new URL('/shop/', SITE.url).href },
+    { '@type': 'ListItem', position: 3, name: d.title, item: url },
+  ] },
+];
+const answeredFaq = d.faq.filter((q) => !q.a.includes('['));
+if (answeredFaq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: answeredFaq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } })) });
+---
+<Base title={d.title} description={d.summary} type="product" jsonLd={jsonLd} announce={false}>
+  <div class="wrap crumbs"><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/shop/">Shop</a> / <span aria-current="page">{d.title}</span></nav></div>
+
+  <section class="section" style="padding-top:36px;padding-bottom:80px">
+    <div class="wrap top">
+      <div class="gallery" style={`background:${f.tint}`}>
+        <ProductCover title={d.title} foundation={d.foundation} size="lg" meta={d.pages} kind={d.kind} />
+      </div>
+      <div class="buy">
+        <p class="kicker">{d.kind === 'bundle' ? 'Bundle' : f.name}</p>
+        <h1>{d.title}</h1>
+        <div class="desc"><Content /></div>
+        <div class="pricerow"><span class="price">{money(d.price)}</span><span class="meta">Any sales tax is added at checkout.</span></div>
+        <BuyButton payhipId={d.payhipId} status={d.status} />
+        <dl class="facts">
+          {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+        <p class="secure">Checkout is handled by Payhip. Your download link appears as soon as you pay and is also emailed to you. <a href="/refunds/">Refunds and downloads</a></p>
+      </div>
+    </div>
+  </section>
+
+  {(d.inside.length > 0 || d.includes.length > 0) && (
+    <section class="section band-warm" style="padding:80px 0">
+      <div class="wrap two">
+        <div>
+          <h2>{d.kind === 'bundle' ? "What's included" : "What's inside"}</h2>
+          <p class="side">{d.kind === 'bundle' ? 'All of these come in one download.' : 'Each section ends with a worksheet. Most writers go through it in order once, then return to the sections they need.'}</p>
+        </div>
+        <ol class="inside">
+          {d.inside.map((s, i) => <li><span class="num">{i + 1}</span><div><h3>{s.title}</h3><p>{s.detail}</p></div></li>)}
+          {d.includes.map((s, i) => <li><span class="num">{i + 1}</span><div><h3>{s}</h3></div></li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {d.faq.length > 0 && (
+    <section class="section" style="padding:80px 0">
+      <div class="wrap two">
+        <div><h2>Questions</h2></div>
+        <div>{d.faq.map((q) => <details class="faq"><summary>{q.q}</summary><p>{q.a}</p></details>)}</div>
+      </div>
+    </section>
+  )}
+
+  {post && (
+    <section class="section-tight" style="padding-top:0">
+      <div class="wrap">
+        <p class="readfirst">This workbook goes with a free guide: <a href={`/learn/${post.id}/`}>{post.data.title}</a></p>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .crumbs { padding-top: 22px; font-size: 14px; color: var(--ink-4); }
+  .top { display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; }
+  .kicker { font-size: 15px; font-weight: 600; color: var(--clay); margin: 0; }
+  .gallery { flex: 1 1 500px; min-width: 0; min-height: 520px; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+  .buy { flex: 1 1 400px; min-width: 0; }
+  .buy h1 { font-size: clamp(38px, 4.4vw, 58px); margin: 14px 0 16px; }
+  .desc :global(p) { font-family: var(--serif); font-size: 20px; line-height: 1.5; color: var(--ink-3); margin: 0 0 22px; }
+  .pricerow { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+  .price { font-family: var(--serif); font-size: 42px; color: var(--navy); }
+  .facts { margin: 24px 0 0; border-top: 1px solid var(--rule); }
+  .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+  .facts dt { color: var(--ink-4); }
+  .facts dd { margin: 0; text-align: right; }
+  .secure { font-size: 14px; color: var(--ink-3); margin-top: 18px; }
+  .two { display: flex; flex-wrap: wrap; gap: 56px; }
+  .two > :first-child { flex: 1 1 320px; min-width: 0; }
+  .two > :last-child { flex: 1 1 560px; min-width: 0; }
+  .side { color: var(--ink-3); margin: 16px 0 0; }
+  .inside { list-style: none; margin: 0; padding: 0; }
+  .inside li { display: flex; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .num { font-family: var(--serif); font-size: 23px; color: var(--clay); width: 28px; flex: none; }
+  .inside h3 { font-size: 23px; }
+  .inside p { margin: 4px 0 0; font-size: 15px; color: var(--ink-3); }
+  .readfirst { font-family: var(--serif); font-size: 22px; color: var(--ink-2); border-top: 1px solid var(--rule); padding-top: 28px; margin: 0; }
+  @media (max-width: 520px) { .gallery { min-height: 380px; } }
+</style>

@@ -1,0 +1,167 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CheckIn from '../components/CheckIn.astro';
+import KitSignup from '../components/KitSignup.astro';
+import ProductCover from '../components/ProductCover.astro';
+import { SITE } from '../site.config.mjs';
+import { money, fmtDate, FOUNDATIONS } from '../lib/foundations';
+
+const featured = (await getCollection('products', (p) => p.data.featured))[0];
+const posts = (await getCollection('posts', (p) => !p.data.draft))
+  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf())
+  .slice(0, 4);
+
+const index = [
+  { n: '01', name: 'Character', q: 'Who is this story about, and what do they want badly enough to act?', product: 'Character Development Kit', href: '/shop/character-development-kit/', color: 'var(--f-character)' },
+  { n: '02', name: 'Structure', q: 'How does the story unfold, turn and land?', product: 'Plot Structure Workbook', href: '/shop/plot-structure-workbook/', color: 'var(--f-structure)' },
+  { n: '03', name: 'World', q: 'Where does the story live, and what rules does it play by?', product: 'World-Building Bundle', href: '/shop/world-building-bundle/', color: 'var(--f-world)' },
+  { n: '04', name: 'Scene', q: 'Does every scene earn its place on the page?', product: 'Scene Craft Toolkit', href: '/shop/scene-craft-toolkit/', color: 'var(--f-scene)' },
+  { n: '05', name: 'Voice', q: 'How does the story sound — and is it unmistakably yours?', product: 'Coming later', href: '/learn/', color: 'var(--f-drafting)' },
+];
+
+const tabs = [
+  ['Character', 'var(--f-character-fill)'], ['Structure', 'var(--f-structure)'], ['World', 'var(--f-world-fill)'], ['Scene', 'var(--f-scene-fill)'], ['Voice', 'var(--f-drafting-fill)'],
+];
+
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: new URL('/storyspring-logo.png', SITE.url).href, email: SITE.contactEmail, sameAs: Object.values(SITE.social).filter((u) => !u.includes('[')) },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, description: SITE.description },
+];
+---
+<Base title={SITE.name} jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Find the weak spot in your story, and fix it.</h1>
+        <p class="lede">StorySpring makes writing workbooks and long-form craft guides. Each one is built around one of five story foundations: character, structure, world, scene and voice.</p>
+        <div class="ctas">
+          <a href="/starter-kit/" class="btn btn-primary">Get the free Starter Kit</a>
+          <a href="/shop/" class="textlink">Browse the workbooks</a>
+        </div>
+      </div>
+      <div class="guide-wrap" aria-hidden="true">
+        <div class="guide">
+          <div class="guide-cover">
+            <span class="g-title">The Five Story Foundations</span>
+            <span class="g-sub">StorySpring</span>
+          </div>
+          <div class="g-tabs">
+            {tabs.map(([name, color]) => <span style={`background:${color}`}>{name}</span>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-warm">
+    <div class="wrap">
+      <div class="index-head">
+        <div><span class="eyebrow">The index</span><h2>Every story rests on five foundations.</h2></div>
+        <p>Stories that struggle are almost always weak in one or two. Pick the one that is giving you trouble.</p>
+      </div>
+      <div class="index">
+        {index.map((f) => (
+          <a href={f.href} class="card fcard" style={`border-top-color:${f.color}`}>
+            <span class="f-n">{f.n}</span>
+            <span class="f-name">{f.name}</span>
+            <span class="f-q">{f.q}</span>
+            <span class="f-p">{f.product}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section"><div class="wrap"><CheckIn /></div></section>
+
+  {featured && (
+    <section class="section" style="padding-top:0">
+      <div class="wrap feature">
+        <div class="feature-art" style={`background:${FOUNDATIONS[featured.data.foundation].tint}`}>
+          <ProductCover title={featured.data.title} foundation={featured.data.foundation} meta={featured.data.pages} />
+        </div>
+        <div class="feature-body">
+          <h2>{featured.data.title}</h2>
+          <p>A workbook for building a protagonist who can carry a novel. It covers:</p>
+          <ul>{featured.data.inside.map((i) => <li>{i.title}</li>)}</ul>
+          <div class="buyrow">
+            <span class="price">{money(featured.data.price)}</span>
+            <a href={`/shop/${featured.id}/`} class="btn btn-clay">See the workbook</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section class="section band-warm">
+      <div class="wrap">
+        <div class="section-head"><h2>Recent guides</h2></div>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li>
+              <a href={`/learn/${p.id}/`}>{p.data.title}</a>
+              <span class="meta">{FOUNDATIONS[p.data.foundation].name} · {fmtDate(p.data.updated ?? p.data.published)}</span>
+            </li>
+          ))}
+        </ul>
+        <p><a href="/learn/" class="textlink">All craft guides</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="section band-navy" id="kit">
+    <div class="wrap split">
+      <div>
+        <h2>Get the free Story Starter Kit</h2>
+        <p class="kit-copy">It has a two-minute diagnostic, the five foundations on one page, 25 writing prompts, a 30-day tracker and ten questions to run against your draft.</p>
+      </div>
+      <KitSignup id="home-kit" tag="starter-kit" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: 80px 0 88px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: clamp(42px, 5.4vw, 76px); }
+  .hero .lede { margin: 24px 0 0; }
+  .ctas { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-top: 32px; }
+
+  .guide-wrap { display: flex; justify-content: center; }
+  .guide { position: relative; width: 340px; max-width: 100%; height: 440px; }
+  .guide-cover { position: absolute; inset: 0 40px 0 0; background: var(--navy); color: var(--paper); border-radius: 2px 6px 6px 2px; padding: 36px 30px; display: flex; flex-direction: column; justify-content: space-between; }
+  .g-title { font-family: var(--serif); font-size: 40px; line-height: 1.05; letter-spacing: -0.015em; }
+  .g-sub { font-size: 14px; color: var(--sky-soft); }
+  .g-tabs { position: absolute; right: 0; top: 36px; display: flex; flex-direction: column; gap: 4px; }
+  .g-tabs span { writing-mode: vertical-rl; color: #fff; font-size: 12px; font-weight: 600; padding: 10px 11px; width: 40px; height: 68px; border-radius: 0 4px 4px 0; }
+
+  .index-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; margin-bottom: 44px; }
+  .index-head h2 { margin-top: 12px; max-width: 18ch; }
+  .index-head p { font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--ink-3); margin: 0; max-width: 30em; }
+  .eyebrow { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); }
+  .index { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .fcard { text-decoration: none; color: var(--ink); padding: 22px; display: flex; flex-direction: column; gap: 10px; min-height: 240px; border-top: 6px solid; border-radius: 14px; }
+  .f-n { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: var(--ink-4); }
+  .f-name { font-family: var(--serif); font-size: 30px; color: var(--navy); line-height: 1; }
+  .f-q { font-size: 15px; color: var(--ink-3); flex-grow: 1; }
+  .f-p { font-size: 14px; font-weight: 600; color: var(--navy); border-top: 1px solid var(--rule); padding-top: 12px; }
+  .fcard:hover .f-name { text-decoration: underline; text-underline-offset: 5px; }
+
+  .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  @media (max-width: 860px) { .feature { grid-template-columns: 1fr; } }
+  .feature-art { display: flex; align-items: center; justify-content: center; padding: 56px 24px; }
+  .feature-body h2 { font-size: clamp(32px, 3.4vw, 44px); margin-bottom: 14px; }
+  .feature-body p { color: var(--ink-3); margin: 0 0 10px; }
+  .feature-body ul { margin: 0 0 26px; padding-left: 20px; line-height: 1.75; }
+  .buyrow { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .price { font-family: var(--serif); font-size: 32px; color: var(--navy); }
+
+  .posts { list-style: none; margin: 0 0 24px; padding: 0; border-top: 1px solid var(--rule-2); }
+  .posts li { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .posts a { font-family: var(--serif); font-size: 23px; color: var(--navy); text-decoration: none; }
+  .posts a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .kit-copy { font-size: 18px; color: var(--sky-soft); margin: 16px 0 0; max-width: 32em; }
+</style>
