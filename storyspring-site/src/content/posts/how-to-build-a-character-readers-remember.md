@@ -74,4 +74,4 @@ Work in this order:
 4. **Pressure.** Three scenes where getting the want forces them to face the need.
 5. **Details last.** Backstory, appearance and habits that support the first four. Cut anything that doesn't.
 
-The [Character Development Kit](/shop/character-development-kit/) walks through each step with worksheets, including a want/need map, a contradiction map and an arc planner.
+The [Character Development Kit](../../shop/character-development-kit/) walks through each step with worksheets, including a want/need map, a contradiction map and an arc planner.

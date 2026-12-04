@@ -1,4 +1,5 @@
 ---
+import { url, abs } from '../lib/url';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import CheckIn from '../components/CheckIn.astro';
@@ -25,8 +26,8 @@ const tabs = [
 ];
 
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: new URL('/storyspring-logo.png', SITE.url).href, email: SITE.contactEmail, sameAs: Object.values(SITE.social).filter((u) => !u.includes('[')) },
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, description: SITE.description },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: abs('/'), logo: abs('/storyspring-logo.png'), email: SITE.contactEmail, sameAs: Object.values(SITE.social).filter((u) => !u.includes('[')) },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: abs('/'), description: SITE.description },
 ];
 ---
 <Base title={SITE.name} jsonLd={jsonLd}>
@@ -36,8 +37,8 @@ const jsonLd = [
         <h1>Find the weak spot in your story, and fix it.</h1>
         <p class="lede">StorySpring makes writing workbooks and long-form craft guides. Each one is built around one of five story foundations: character, structure, world, scene and voice.</p>
         <div class="ctas">
-          <a href="/starter-kit/" class="btn btn-primary">Get the free Starter Kit</a>
-          <a href="/shop/" class="textlink">Browse the workbooks</a>
+          <a href={url('/starter-kit/')} class="btn btn-primary">Get the free Starter Kit</a>
+          <a href={url('/shop/')} class="textlink">Browse the workbooks</a>
         </div>
       </div>
       <div class="guide-wrap" aria-hidden="true">
@@ -62,7 +63,7 @@ const jsonLd = [
       </div>
       <div class="index">
         {index.map((f) => (
-          <a href={f.href} class="card fcard" style={`border-top-color:${f.color}`}>
+          <a href={url(f.href)} class="card fcard" style={`border-top-color:${f.color}`}>
             <span class="f-n">{f.n}</span>
             <span class="f-name">{f.name}</span>
             <span class="f-q">{f.q}</span>
@@ -87,7 +88,7 @@ const jsonLd = [
           <ul>{featured.data.inside.map((i) => <li>{i.title}</li>)}</ul>
           <div class="buyrow">
             <span class="price">{money(featured.data.price)}</span>
-            <a href={`/shop/${featured.id}/`} class="btn btn-clay">See the workbook</a>
+            <a href={url(`/shop/${featured.id}/`)} class="btn btn-clay">See the workbook</a>
           </div>
         </div>
       </div>
@@ -101,12 +102,12 @@ const jsonLd = [
         <ul class="posts">
           {posts.map((p) => (
             <li>
-              <a href={`/learn/${p.id}/`}>{p.data.title}</a>
+              <a href={url(`/learn/${p.id}/`)}>{p.data.title}</a>
               <span class="meta">{FOUNDATIONS[p.data.foundation].name} · {fmtDate(p.data.updated ?? p.data.published)}</span>
             </li>
           ))}
         </ul>
-        <p><a href="/learn/" class="textlink">All craft guides</a></p>
+        <p><a href={url('/learn/')} class="textlink">All craft guides</a></p>
       </div>
     </section>
   )}

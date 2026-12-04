@@ -1,7 +1,8 @@
 ---
+import { abs } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config.mjs';
-const jsonLd = { '@context': 'https://schema.org', '@type': 'AboutPage', name: `About ${SITE.name}`, mainEntity: { '@type': 'Person', name: SITE.author.name, description: SITE.author.bio, worksFor: { '@type': 'Organization', name: SITE.name, url: SITE.url } } };
+const jsonLd = { '@context': 'https://schema.org', '@type': 'AboutPage', name: `About ${SITE.name}`, mainEntity: { '@type': 'Person', name: SITE.author.name, description: SITE.author.bio, worksFor: { '@type': 'Organization', name: SITE.name, url: abs('/') } } };
 ---
 <Base title="About" description="Who makes StorySpring, and why it's built around five story foundations." jsonLd={jsonLd}>
   <section class="section">

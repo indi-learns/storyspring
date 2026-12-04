@@ -25,7 +25,21 @@ npm run dev      # http://localhost:4321
 npm run build    # outputs to dist/
 ```
 
-## Deploy (Cloudflare Pages — recommended)
+## Deploy on GitHub Pages (current setup)
+
+The repo includes `.github/workflows/deploy.yml`, which builds the site and publishes it to
+https://indi-learns.github.io/storyspring/ every time you commit to `main`.
+
+1. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions** (not "Deploy from a branch").
+2. Commit. Watch progress under the **Actions** tab; the site is live in about a minute.
+
+When you buy your domain: add it under Settings → Pages → Custom domain, set `url` in
+`src/site.config.mjs` to it, and delete the `SITE_URL` and `BASE_PATH` lines in the workflow.
+
+Links written in Markdown files should be relative (`../refunds/`, `../../shop/character-development-kit/`)
+so they work both in the `/storyspring/` folder and on a custom domain.
+
+## Deploy on Cloudflare Pages (alternative)
 
 1. Put this folder in a private GitHub repo.
 2. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick the repo.

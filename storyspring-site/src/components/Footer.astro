@@ -1,4 +1,5 @@
 ---
+import { url, abs } from '../lib/url';
 import { SITE } from '../site.config.mjs';
 const year = new Date().getFullYear();
 ---
@@ -6,31 +7,31 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="cols">
       <div class="brand">
-        <img src="/storyspring-logo.png" alt="StorySpring" width="698" height="115" loading="lazy" />
+        <img src={url('/storyspring-logo.png')} alt="StorySpring" width="698" height="115" loading="lazy" />
         <p>{SITE.tagline}</p>
       </div>
       <nav aria-label="Shop">
         <h2>Shop</h2>
-        <a href="/shop/">All workbooks</a>
-        <a href="/shop/#bundles">Bundles</a>
-        <a href="/starter-kit/">Free Starter Kit</a>
+        <a href={url('/shop/')}>All workbooks</a>
+        <a href={url('/shop/#bundles')}>Bundles</a>
+        <a href={url('/starter-kit/')}>Free Starter Kit</a>
       </nav>
       <nav aria-label="Learn">
         <h2>Learn</h2>
-        <a href="/learn/">All craft guides</a>
-        <a href="/learn/?f=character">Character</a>
-        <a href="/rss.xml">RSS feed</a>
+        <a href={url('/learn/')}>All craft guides</a>
+        <a href={url('/learn/?f=character')}>Character</a>
+        <a href={url('/rss.xml')}>RSS feed</a>
       </nav>
       <nav aria-label="Help">
         <h2>Help</h2>
-        <a href="/refunds/">Refunds and downloads</a>
+        <a href={url('/refunds/')}>Refunds and downloads</a>
         <a href={`mailto:${SITE.contactEmail}`}>Contact</a>
-        <a href="/about/">About</a>
+        <a href={url('/about/')}>About</a>
       </nav>
     </div>
     <div class="legal">
       <span>© {year} {SITE.legalName}</span>
-      <span><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/accessibility/">Accessibility</a></span>
+      <span><a href={url('/privacy/')}>Privacy</a> · <a href={url('/terms/')}>Terms</a> · <a href={url('/accessibility/')}>Accessibility</a></span>
     </div>
   </div>
 </footer>

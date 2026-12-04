@@ -1,4 +1,5 @@
 ---
+import { url, abs } from '../../lib/url';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { FOUNDATIONS, ORDER, fmtDate } from '../../lib/foundations';
@@ -21,7 +22,7 @@ const groups = ORDER.map((k) => ({ key: k, f: FOUNDATIONS[k], posts: posts.filte
         {g.posts.length ? (
           <ul>
             {g.posts.map((p) => (
-              <li><a href={`/learn/${p.id}/`} class="card prow">
+              <li><a href={url(`/learn/${p.id}/`)} class="card prow">
                                 <span class="ptitle">{p.data.title}{p.data.type === 'hub' && <span class="hub"> (complete guide)</span>}</span>
                 <span class="pdesc">{p.data.description}</span>
                 <span class="meta">{fmtDate(p.data.updated ?? p.data.published)}</span>

@@ -19,7 +19,7 @@ Prices are in US dollars. Sales tax or VAT is added at checkout where required.
 
 ## Refunds
 
-See our [refund policy](/refunds/).
+See our [refund policy](../refunds/).
 
 ## Content
 

@@ -1,4 +1,5 @@
 ---
+import { url, abs } from '../lib/url';
 const path = Astro.url.pathname;
 const links = [
   { href: '/shop/', label: 'Shop' },
@@ -6,15 +7,15 @@ const links = [
   { href: '/starter-kit/', label: 'Starter Kit' },
   { href: '/about/', label: 'About' },
 ];
-const isCurrent = (href: string) => path.startsWith(href);
+const isCurrent = (href: string) => path.startsWith(url(href));
 ---
 <header class="site-header">
   <div class="wrap bar">
-    <a href="/" class="logo"><img src="/storyspring-logo.png" alt="StorySpring home" width="698" height="115" /></a>
+    <a href={url('/')} class="logo"><img src={url('/storyspring-logo.png')} alt="StorySpring home" width="698" height="115" /></a>
     <nav aria-label="Main">
       <ul>
         {links.map((l) => (
-          <li><a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a></li>
+          <li><a href={url(l.href)} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a></li>
         ))}
       </ul>
     </nav>

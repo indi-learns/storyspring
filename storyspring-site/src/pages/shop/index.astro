@@ -1,4 +1,5 @@
 ---
+import { url, abs } from '../../lib/url';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
@@ -41,7 +42,7 @@ const chips = [{ key: 'all', name: 'All', color: 'var(--ink)' }, ...ORDER.map((k
             <div class="bundle">
               <h3>{b.data.title}</h3>
               <p>{b.data.includes.join(' + ')}</p>
-              <div class="brow"><span class="bprice">{money(b.data.price)}{b.data.status !== 'available' && <span class="soon"> · coming soon</span>}</span><a href={`/shop/${b.id}/`} class="btn btn-mint">View bundle</a></div>
+              <div class="brow"><span class="bprice">{money(b.data.price)}{b.data.status !== 'available' && <span class="soon"> · coming soon</span>}</span><a href={url(`/shop/${b.id}/`)} class="btn btn-mint">View bundle</a></div>
             </div>
           ))}
         </div>
@@ -51,7 +52,7 @@ const chips = [{ key: 'all', name: 'All', color: 'var(--ink)' }, ...ORDER.map((k
 
   <section class="section-tight">
     <div class="wrap">
-      <p class="howbuy">Checkout is handled by Payhip, with cards and PayPal. Your download link appears as soon as you pay and is also emailed to you. Every PDF prints on US Letter and A4. Questions about an order? See <a href="/refunds/">refunds and downloads</a>.</p>
+      <p class="howbuy">Checkout is handled by Payhip, with cards and PayPal. Your download link appears as soon as you pay and is also emailed to you. Every PDF prints on US Letter and A4. Questions about an order? See <a href={url('/refunds/')}>refunds and downloads</a>.</p>
     </div>
   </section>
 </Base>

@@ -1,4 +1,5 @@
 ---
+import { url, abs } from '../../lib/url';
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { SITE } from '../../site.config.mjs';
@@ -17,21 +18,21 @@ const toc = headings.filter((h) => h.depth === 2);
 const product = d.product ? await getEntry('products', d.product) : undefined;
 const related = (await getCollection('posts', (p) => !p.data.draft && p.id !== post.id && p.data.foundation === d.foundation)).slice(0, 3);
 const minutes = readMinutes(post.body ?? '');
-const url = new URL(`/learn/${post.id}/`, SITE.url).href;
+const pageUrl = abs(`/learn/${post.id}/`);
 const updated = d.updated ?? d.published;
 
 const jsonLd: object[] = [
   {
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: d.seoTitle ?? d.title, description: d.description,
-    datePublished: d.published.toISOString(), dateModified: updated.toISOString(), mainEntityOfPage: url,
-    author: { '@type': 'Person', name: SITE.author.name, url: new URL('/about/', SITE.url).href },
-    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: new URL('/storyspring-logo.png', SITE.url).href } },
+    datePublished: d.published.toISOString(), dateModified: updated.toISOString(), mainEntityOfPage: pageUrl,
+    author: { '@type': 'Person', name: SITE.author.name, url: abs('/about/') },
+    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: abs('/storyspring-logo.png') } },
     articleSection: f.name,
   },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
-    { '@type': 'ListItem', position: 2, name: 'Learn', item: new URL('/learn/', SITE.url).href },
-    { '@type': 'ListItem', position: 3, name: d.title, item: url },
+    { '@type': 'ListItem', position: 1, name: 'Home', item: abs('/') },
+    { '@type': 'ListItem', position: 2, name: 'Learn', item: abs('/learn/') },
+    { '@type': 'ListItem', position: 3, name: d.title, item: pageUrl },
   ] },
 ];
 if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } })) });
@@ -39,7 +40,7 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
 <Base title={d.seoTitle ?? d.title} description={d.description} type="article" jsonLd={jsonLd} announce={false}>
   <header class="phead">
     <div class="wrap narrow">
-      <nav aria-label="Breadcrumb" class="meta"><a href="/">Home</a> / <a href="/learn/">Learn</a> / <a href={`/learn/#${d.foundation}`}>{f.name}</a></nav>
+      <nav aria-label="Breadcrumb" class="meta"><a href={url('/')}>Home</a> / <a href={url('/learn/')}>Learn</a> / <a href={url(`/learn/#${d.foundation}`)}>{f.name}</a></nav>
       <h1>{d.title}</h1>
       <p class="byline"><b>{SITE.author.name}</b> · {SITE.author.credentials}<br /><span class="meta">Updated <time datetime={updated.toISOString()}>{fmtDate(updated)}</time></span></p>
     </div>
@@ -58,7 +59,7 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
         <div class="card deeper">
           <p class="dtitle">Go deeper</p>
           <p class="meta">{product.data.title} · {money(product.data.price)}</p>
-          <a href={`/shop/${product.id}/`}>See what's inside →</a>
+          <a href={url(`/shop/${product.id}/`)}>See what's inside →</a>
         </div>
       )}
     </aside>
@@ -68,7 +69,7 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
 
       <div class="prose"><Content /></div>
 
-      <p class="upgrade">If you want prompts and a diagnostic to go with this, the <a href="/starter-kit/">Story Starter Kit</a> is free.</p>
+      <p class="upgrade">If you want prompts and a diagnostic to go with this, the <a href={url('/starter-kit/')}>Story Starter Kit</a> is free.</p>
 
       {d.faq.length > 0 && (
         <section id="faq">
@@ -79,7 +80,7 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
 
       <div class="author">
         <div class="avatar" aria-hidden="true"></div>
-        <div><p class="a-title">About the author</p><p class="a-bio">{SITE.author.bio} <a href="/about/">More about StorySpring</a></p></div>
+        <div><p class="a-title">About the author</p><p class="a-bio">{SITE.author.bio} <a href={url('/about/')}>More about StorySpring</a></p></div>
       </div>
 
       {d.sources.length > 0 && (
@@ -95,7 +96,7 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
     <section class="section-tight band-warm">
       <div class="wrap">
         <h2 style="font-size:36px;margin-bottom:24px">More on {f.name.toLowerCase()}</h2>
-        <div class="grid">{related.map((r) => <a href={`/learn/${r.id}/`} class="card rel">{r.data.title}</a>)}</div>
+        <div class="grid">{related.map((r) => <a href={url(`/learn/${r.id}/`)} class="card rel">{r.data.title}</a>)}</div>
       </div>
     </section>
   )}

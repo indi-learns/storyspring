@@ -1,11 +1,12 @@
 // /llms.txt — a plain-text map of the site for AI tools.
 import { getCollection } from 'astro:content';
 import { SITE } from '../site.config.mjs';
+import { abs } from '../lib/url';
 
 export async function GET() {
   const posts = (await getCollection('posts', (p) => !p.data.draft)).sort((a, b) => a.data.title.localeCompare(b.data.title));
   const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
-  const u = (path) => new URL(path, SITE.url).href;
+  const u = abs;
   const lines = [
     `# ${SITE.name}`,
     '',

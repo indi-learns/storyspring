@@ -1,4 +1,5 @@
 ---
+import { url, abs } from '../lib/url';
 // "Where are you with your story?" — routes a visitor to a starting product and guide.
 const stages = [
   { id: 'seeker', name: 'Seeker', line: 'I want to write but don’t have the idea yet.',
@@ -36,7 +37,7 @@ const stages = [
         <p class="r-body">{s.body}</p>
         <ul>
           {s.items.map(([name, tag, href]) => (
-            <li><a href={href}><span>{name}</span><span class="tag">{tag}</span></a></li>
+            <li><a href={url(href)}><span>{name}</span><span class="tag">{tag}</span></a></li>
           ))}
         </ul>
       </div>

@@ -1,4 +1,5 @@
 ---
+import { url, abs } from '../lib/url';
 import type { CollectionEntry } from 'astro:content';
 import ProductCover from './ProductCover.astro';
 import { FOUNDATIONS, money } from '../lib/foundations';
@@ -8,7 +9,7 @@ const d = product.data;
 const f = FOUNDATIONS[d.foundation];
 ---
 <article class="pcard card" data-foundation={d.foundation}>
-  <a href={`/shop/${product.id}/`} class="pcard-link">
+  <a href={url(`/shop/${product.id}/`)} class="pcard-link">
     <div class="art" style={`background:${f.tint}`}>
       <ProductCover title={d.title} foundation={d.foundation} size="sm" kind={d.kind} />
     </div>
